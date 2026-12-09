@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/get-session";
 import prisma from "@/lib/prisma";
 import { SignOutButton } from "@/components/auth/SignOutBtn";
+import Link from "next/link";
 
 export const instant = false;
 
@@ -77,7 +78,7 @@ export default async function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">Your Events</h2>
             <button className="rounded-xl bg-violet-600 px-5 py-2.5 cursor-pointer font-semibold hover:bg-violet-500">
-              Create Event
+              <Link href="/dashboard/events/create">Create Event</Link>
             </button>
           </div>
 
