@@ -13,3 +13,206 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+}
+
+enum RegistrationFieldType {
+  SHORT_TEXT
+  LONG_TEXT
+  EMAIL
+  PHONE
+  NUMBER
+  DROPDOWN
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  organization Organization?
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  email       String
+  description String?
+  logoUrl     String?
+  ownerId     String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner  User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  events Event[]
+}
+
+model Event {
+  id                  String      @id @default(cuid())
+  organizationId      String
+  title               String
+  slug                String      @unique
+  description         String      @db.Text
+  category            String
+  startAt             DateTime
+  endAt               DateTime
+  mode                EventMode
+  venue               String?
+  organizerName       String
+  contactEmail        String
+  contactPhone        String?
+  bannerUrl           String?
+  logoUrl             String?
+  status              EventStatus @default(DRAFT)
+  maxRegistrations    Int?
+  registrationStartAt DateTime?
+  registrationEndAt   DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  landingPage        LandingPage?
+  registrationFields RegistrationField[]
+  ticketCategories   TicketCategory[]
+  registrations      Registration[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model LandingPage {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  template  String   @default("default")
+  sections  Json
+  theme     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model RegistrationField {
+  id        String                @id @default(cuid())
+  eventId   String
+  label     String
+  key       String
+  type      RegistrationFieldType
+  required  Boolean               @default(false)
+  options   Json?
+  sortOrder Int                   @default(0)
+  createdAt DateTime              @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, key])
+  @@index([eventId])
+}
+
+model TicketCategory {
+  id          String   @id @default(cuid())
+  eventId     String
+  name        String
+  description String?
+  quantity    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@unique([eventId, name])
+  @@index([eventId])
+}
+
+model Registration {
+  id               String             @id @default(cuid())
+  registrationCode String             @unique
+  eventId          String
+  ticketCategoryId String
+  fullName         String
+  email            String
+  phone            String?
+  answers          Json
+  status           RegistrationStatus @default(CONFIRMED)
+  createdAt        DateTime           @default(now())
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id])
+
+  @@index([eventId])
+  @@index([ticketCategoryId])
+  @@index([email])
+  @@index([fullName])
+  @@index([phone])
+}
