@@ -1,6 +1,6 @@
 // From Documentation (prisma best practices)
 
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@/lib/generated/prisma";
 const prismaClientSingleton = () => {
   return new PrismaClient();
 };
