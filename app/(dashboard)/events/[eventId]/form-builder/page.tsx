@@ -187,7 +187,7 @@ export default function RegistrationFormBuilder() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-gray-400">
+      <div className="flex min-h-[60vh] items-center bg-black justify-center text-gray-400">
         Loading registration form...
       </div>
     );

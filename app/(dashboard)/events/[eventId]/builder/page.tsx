@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Suspense } from "react";
+import Link from "next/link";
 
 type SectionType =
   | "HERO"
@@ -89,10 +90,7 @@ function LandingPageBuilderContent() {
     void loadPage();
   }, [loadPage]);
 
-  function updateSection(
-    id: string,
-    updates: Partial<Section>,
-  ) {
+  function updateSection(id: string, updates: Partial<Section>) {
     setSections((previous) =>
       previous.map((section) =>
         section.id === id ? { ...section, ...updates } : section,
@@ -128,9 +126,7 @@ function LandingPageBuilderContent() {
   }
 
   function removeSection(id: string) {
-    setSections((previous) =>
-      previous.filter((section) => section.id !== id),
-    );
+    setSections((previous) => previous.filter((section) => section.id !== id));
   }
 
   function moveSection(index: number, direction: -1 | 1) {
@@ -188,8 +184,7 @@ function LandingPageBuilderContent() {
   const inputClass =
     "w-full rounded-xl border border-white/10 bg-[#111118] px-4 py-3  text-white outline-none focus:border-violet-500";
 
-  const sectionClass =
-    "rounded-2xl border border-white/10 bg-[#0d0d14] p-5";
+  const sectionClass = "rounded-2xl border border-white/10 bg-[#0d0d14] p-5";
 
   const fontFamily =
     theme.font === "serif"
@@ -209,7 +204,12 @@ function LandingPageBuilderContent() {
   return (
     <div className="min-h-screen bg-[#08080c] px-4 py-8 text-white sm:px-6">
       <div className="mx-auto max-w-7xl">
-        {/* Header */}
+        <Link
+          href={"/dashboard"}
+          className="mb-4 cursor-pointer flex items-center gap-2 text-gray-500 transition hover:text-white"
+        >
+          ← Back to dashboard
+        </Link>
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="mb-2  font-medium text-violet-400">
@@ -276,9 +276,7 @@ function LandingPageBuilderContent() {
                       </h2>
                     </>
                   ) : (
-                    <h2 className="mb-5 text-3xl font-bold">
-                      {section.title}
-                    </h2>
+                    <h2 className="mb-5 text-3xl font-bold">{section.title}</h2>
                   )}
 
                   <p className="mx-auto max-w-2xl whitespace-pre-wrap text-base opacity-75">
