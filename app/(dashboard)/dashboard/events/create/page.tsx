@@ -56,7 +56,8 @@ export default function CreateEventPage() {
       }
 
       toast.success("Event created successfully!");
-      router.push("/dashboard");
+
+      router.push(`/events/${result.event.id}/builder`);
       router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
