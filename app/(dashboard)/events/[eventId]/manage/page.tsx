@@ -28,6 +28,7 @@ type EventData = {
   registrationEndAt: string | null;
   status: "DRAFT" | "PUBLISHED" | "CANCELLED";
   slug: string;
+  registrationClosed: boolean;
 };
 
 type EventForm = {
@@ -104,6 +105,7 @@ export default function ManageEventPage({ params }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -211,6 +213,147 @@ export default function ManageEventPage({ params }: PageProps) {
     }
   }
 
+  async function handleRegistrationToggle() {
+    if (!event) return;
+
+    setActionLoading(true);
+
+    try {
+      const response = await fetch(`/api/events/${eventId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registrationClosed: !event.registrationClosed,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to update registration status",
+        );
+      }
+
+      toast.success(
+        event.registrationClosed
+          ? "Registrations reopened"
+          : "Registrations closed",
+      );
+
+      await loadEvent();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handlePublishToggle() {
+    if (!event) return;
+
+    const isPublished = event.status === "PUBLISHED";
+
+    if (
+      isPublished &&
+      !window.confirm(
+        "Unpublish this event? Its public page will become unavailable.",
+      )
+    ) {
+      return;
+    }
+
+    setActionLoading(true);
+
+    try {
+      const response = await fetch(`/api/events/${eventId}/publish`, {
+        method: isPublished ? "PATCH" : "POST",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || result.message || "Publish action failed",
+        );
+      }
+
+      toast.success(result.message || "Event status updated");
+      await loadEvent();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Action failed");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleCancelEvent() {
+    if (
+      !window.confirm(
+        "Cancel this event? Registrations will be closed and confirmed participants will be marked as cancelled.",
+      )
+    ) {
+      return;
+    }
+
+    setActionLoading(true);
+
+    try {
+      const response = await fetch(`/api/events/${eventId}/cancel`, {
+        method: "POST",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to cancel event");
+      }
+
+      toast.success(
+        `Event cancelled. ${result.cancelledRegistrations} registrations cancelled.`,
+      );
+
+      await loadEvent();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Action failed");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleDeleteEvent() {
+    if (
+      !window.confirm(
+        "Permanently delete this event and ALL its registration records? This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+
+    setActionLoading(true);
+
+    try {
+      const response = await fetch(`/api/events/${eventId}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to delete event");
+      }
+
+      toast.success("Event deleted successfully");
+      router.push("/dashboard");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Action failed");
+      setActionLoading(false);
+    }
+  }
+
   const navigation = [
     {
       title: "Landing page builder",
@@ -259,10 +402,7 @@ export default function ManageEventPage({ params }: PageProps) {
   return (
     <main className="mx-auto bg-black space-y-8 p-4 sm:p-6 lg:p-8">
       <div>
-        <Link
-          href="/dashboard"
-          className="text-zinc-400 hover:text-white"
-        >
+        <Link href="/dashboard" className="text-zinc-400 hover:text-white">
           ← Back to dashboard
         </Link>
 
@@ -323,7 +463,91 @@ export default function ManageEventPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Event details form */}
+      <section className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <div>
+          <h2 className="text-lg font-semibold text-white">Event actions</h2>
+          <p className="mt-1 text-sm text-zinc-400">
+            Control registrations and manage your event's publishing status.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium text-white">Registration status</p>
+            <p className="mt-1 text-sm text-zinc-400">
+              {event.registrationClosed
+                ? "New registrations are currently blocked."
+                : "Participants can register when the event is published and within its registration window."}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={actionLoading || event.status === "CANCELLED"}
+            onClick={handleRegistrationToggle}
+            className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+          >
+            {event.registrationClosed
+              ? "Reopen registrations"
+              : "Close registrations"}
+          </button>
+        </div>
+
+        <div className="border-t border-zinc-800 pt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium text-white">Publishing</p>
+            <p className="mt-1 text-sm text-zinc-400">
+              {event.status === "PUBLISHED"
+                ? "Your event is publicly visible."
+                : event.status === "CANCELLED"
+                  ? "Cancelled events cannot be published."
+                  : "Your event is currently a draft."}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={actionLoading || event.status === "CANCELLED"}
+            onClick={handlePublishToggle}
+            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+          >
+            {event.status === "PUBLISHED" ? "Unpublish event" : "Publish event"}
+          </button>
+        </div>
+
+        <div className="border-t border-red-900/50 pt-4">
+          <h3 className="font-semibold text-red-400">Danger zone</h3>
+          <p className="mt-1 text-sm text-zinc-400">
+            Cancelling preserves participant records. Deleting permanently
+            removes the event and its registrations.
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={actionLoading || event.status === "CANCELLED"}
+              onClick={handleCancelEvent}
+              className="rounded-lg border border-red-500/50 px-4 py-2.5 text-sm font-medium text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+            >
+              Cancel event
+            </button>
+
+            <button
+              type="button"
+              disabled={actionLoading}
+              onClick={handleDeleteEvent}
+              className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+            >
+              Delete permanently
+            </button>
+          </div>
+        </div>
+
+        {actionLoading && (
+          <p className="text-xs text-zinc-500">Processing event action...</p>
+        )}
+      </section>
+
       <form
         onSubmit={handleSave}
         className="space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 sm:p-6"

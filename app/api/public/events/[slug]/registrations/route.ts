@@ -251,8 +251,6 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     const registrationCode = `EVT-${randomBytes(16).toString("hex").toUpperCase()}`;
 
-    // Serializable transactions prevent concurrent registrations from
-    // exceeding ticket or event capacity.
     let registration;
 
     for (let attempt = 0; attempt < 3; attempt++) {

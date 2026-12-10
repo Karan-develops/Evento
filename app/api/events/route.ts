@@ -127,6 +127,7 @@ const updateEventSchema = z
     maxRegistrations: z.number().int().positive().nullable().optional(),
     registrationStartAt: z.coerce.date().nullable().optional(),
     registrationEndAt: z.coerce.date().nullable().optional(),
+    registrationClosed: z.boolean().optional(),
   })
   .strict();
 
@@ -341,6 +342,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
         registrationEndAt: true,
         status: true,
         slug: true,
+        registrationClosed: true,
       },
     });
 
@@ -354,6 +356,60 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
     return NextResponse.json(
       { message: "Failed to fetch event" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  try {
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session?.user) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const { eventId } = await params;
+
+    const organization = await prisma.organization.findUnique({
+      where: { ownerId: session.user.id },
+      select: { id: true },
+    });
+
+    if (!organization) {
+      return NextResponse.json(
+        { message: "Organization not found" },
+        { status: 404 },
+      );
+    }
+
+    const event = await prisma.event.findFirst({
+      where: { id: eventId, organizationId: organization.id },
+      select: { id: true },
+    });
+
+    if (!event) {
+      return NextResponse.json({ message: "Event not found" }, { status: 404 });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.registration.deleteMany({
+        where: { eventId: event.id },
+      });
+
+      await tx.event.delete({
+        where: { id: event.id },
+      });
+    });
+
+    return NextResponse.json({ message: "Event deleted successfully." });
+  } catch (error) {
+    console.error("Delete event error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to delete event." },
       { status: 500 },
     );
   }
