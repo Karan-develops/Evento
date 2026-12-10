@@ -161,7 +161,25 @@ export default function ParticipantsPage() {
           </p>
         </div>
 
-        {/* TODO: CSV export */}
+        <button
+          type="button"
+          onClick={() => {
+            const query = new URLSearchParams();
+
+            if (search.trim()) query.set("search", search.trim());
+            if (status) query.set("status", status);
+            if (ticketCategoryId) {
+              query.set("ticketCategoryId", ticketCategoryId);
+            }
+            if (dateFrom) query.set("dateFrom", dateFrom);
+            if (dateTo) query.set("dateTo", dateTo);
+
+            window.location.href = `/api/events/${eventId}/registrations/export?${query.toString()}`;
+          }}
+          className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-500"
+        >
+          Export CSV
+        </button>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
