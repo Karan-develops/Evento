@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
@@ -141,13 +142,13 @@ export default async function PublicEventPage({
             {event.organizerName || "Event"}
           </span>
 
-          <a
-            href="#register"
+          <Link
+            href={`/event/${event.slug}/register`}
             className="rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-80"
             style={{ backgroundColor: theme.primaryColor }}
           >
             Register Now
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -181,13 +182,13 @@ export default async function PublicEventPage({
                   {section.content || event.description}
                 </p>
 
-                <a
-                  href="#register"
+                <Link
+                  href={`/event/${event.slug}/register`}
                   className="mt-9 inline-flex rounded-xl px-8 py-3.5 font-semibold text-white transition-opacity hover:opacity-80"
                   style={{ backgroundColor: theme.primaryColor }}
                 >
                   Register for Event
-                </a>
+                </Link>
               </section>
             );
           }
