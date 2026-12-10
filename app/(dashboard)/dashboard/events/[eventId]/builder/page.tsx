@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { Suspense } from "react";
 
 type SectionType =
   | "HERO"
@@ -46,7 +47,7 @@ const initialTheme: Theme = {
   font: "sans",
 };
 
-export default function LandingPageBuilder() {
+function LandingPageBuilderContent() {
   const params = useParams<{ eventId: string }>();
   const eventId = params.eventId;
 
@@ -549,5 +550,19 @@ export default function LandingPageBuilder() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function LandingPageBuilder() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#08080c] text-gray-400">
+          Loading landing page builder...
+        </div>
+      }
+    >
+      <LandingPageBuilderContent />
+    </Suspense>
   );
 }
