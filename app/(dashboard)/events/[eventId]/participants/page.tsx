@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 
 type Registration = {
   id: string;
@@ -60,10 +59,24 @@ function formatAnswer(value: unknown): string {
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
+type PageProps = {
+  params: Promise<{ eventId: string }>;
+};
 
-export default function ParticipantsPage() {
-  const params = useParams<{ eventId: string }>();
-  const eventId = params.eventId;
+export default function ParticipantsPage({ params }: PageProps) {
+  const [eventId, setEventId] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    params.then(({ eventId }) => {
+      if (active) setEventId(eventId);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [params]);
 
   const [data, setData] = useState<ApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,6 +137,21 @@ export default function ParticipantsPage() {
     },
     [eventId, page, search, status, ticketCategoryId, dateFrom, dateTo],
   );
+
+  useEffect(() => {
+    if (!eventId) return;
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+      loadParticipants(controller.signal);
+    }, 300);
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [eventId, loadParticipants]);
 
   useEffect(() => {
     const controller = new AbortController();
