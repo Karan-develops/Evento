@@ -59,6 +59,35 @@ function LandingPageBuilderContent() {
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
 
+  async function publishEvent() {
+    try {
+      await savePage();
+
+      const response = await fetch(
+        `/api/events/${encodeURIComponent(eventId)}/publish`,
+        { method: "POST" },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to publish event");
+      }
+
+      toast.success("Event published successfully!");
+
+      window.open(
+        `/event/${encodeURIComponent(result.slug)}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to publish event",
+      );
+    }
+  }
+
   const loadPage = useCallback(async () => {
     try {
       const response = await fetch(
@@ -239,6 +268,13 @@ function LandingPageBuilderContent() {
               className="rounded-xl bg-violet-600 px-6 py-3  font-semibold transition hover:bg-violet-500 disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save changes"}
+            </button>
+
+            <button
+              onClick={publishEvent}
+              className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold transition hover:bg-emerald-500"
+            >
+              Publish Event
             </button>
           </div>
         </div>
