@@ -134,6 +134,7 @@ model Event {
   bannerUrl           String?
   logoUrl             String?
   status              EventStatus @default(DRAFT)
+  registrationClosed  Boolean     @default(false)
   maxRegistrations    Int?
   registrationStartAt DateTime?
   registrationEndAt   DateTime?

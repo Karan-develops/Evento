@@ -1,4 +1,3 @@
-
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
@@ -13,10 +12,7 @@ export async function POST(
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { eventId } = await params;
@@ -44,10 +40,7 @@ export async function POST(
     });
 
     if (!event) {
-      return NextResponse.json(
-        { error: "Event not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
 
     if (event.status === "PUBLISHED") {
@@ -107,6 +100,93 @@ export async function POST(
 
     return NextResponse.json(
       { error: "Failed to publish event" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ eventId: string }> },
+) {
+  try {
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { eventId } = await params;
+
+    const organization = await prisma.organization.findUnique({
+      where: { ownerId: session.user.id },
+      select: { id: true },
+    });
+
+    if (!organization) {
+      return NextResponse.json(
+        { error: "Organization not found" },
+        { status: 404 },
+      );
+    }
+
+    const event = await prisma.event.findFirst({
+      where: {
+        id: eventId,
+        organizationId: organization.id,
+      },
+      select: {
+        id: true,
+        slug: true,
+        status: true,
+      },
+    });
+
+    if (!event) {
+      return NextResponse.json({ error: "Event not found" }, { status: 404 });
+    }
+
+    if (event.status === "CANCELLED") {
+      return NextResponse.json(
+        { error: "Cancelled events cannot be unpublished." },
+        { status: 409 },
+      );
+    }
+
+    if (event.status === "DRAFT") {
+      return NextResponse.json({
+        message: "Event is already unpublished.",
+        slug: event.slug,
+      });
+    }
+
+    const result = await prisma.event.updateMany({
+      where: {
+        id: event.id,
+        organizationId: organization.id,
+        status: "PUBLISHED",
+      },
+      data: { status: "DRAFT" },
+    });
+
+    if (result.count === 0) {
+      return NextResponse.json(
+        { error: "Event status changed. Please refresh and try again." },
+        { status: 409 },
+      );
+    }
+
+    return NextResponse.json({
+      message: "Event unpublished successfully.",
+      slug: event.slug,
+    });
+  } catch (error) {
+    console.error("Unpublish event error:", error);
+
+    return NextResponse.json(
+      { error: "Failed to unpublish event" },
       { status: 500 },
     );
   }

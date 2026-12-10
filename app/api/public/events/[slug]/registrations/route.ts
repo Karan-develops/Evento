@@ -188,6 +188,16 @@ export async function POST(request: NextRequest, context: RouteContext) {
       );
     }
 
+    if (event.registrationClosed) {
+      return NextResponse.json(
+        {
+          message:
+            "Registration for this event has been closed by the organizer.",
+        },
+        { status: 400 },
+      );
+    }
+
     const now = new Date();
 
     if (event.registrationStartAt && now < event.registrationStartAt) {
@@ -253,6 +263,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
               where: { id: event.id },
               select: {
                 status: true,
+                registrationClosed: true,
                 registrationStartAt: true,
                 registrationEndAt: true,
                 maxRegistrations: true,
@@ -261,6 +272,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
             if (!currentEvent || currentEvent.status !== "PUBLISHED") {
               throw new RegistrationError("This event is not available.", 404);
+            }
+
+            if (currentEvent.registrationClosed) {
+              throw new RegistrationError(
+                "Registration for this event has been closed by the organizer.",
+                400,
+              );
             }
 
             const transactionNow = new Date();
