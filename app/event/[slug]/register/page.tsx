@@ -2,6 +2,8 @@ import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import RegistrationForm from "./RegistrationForm";
 
+export const instant = false;
+
 export default async function EventRegistrationPage({
   params,
 }: {

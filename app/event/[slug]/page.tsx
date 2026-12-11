@@ -268,12 +268,16 @@ export default async function PublicEventPage({
           <h2 className="text-3xl font-bold">Ready to join us?</h2>
 
           <p className="mt-4 opacity-60">
-            Registration details will be available here.
+            Reserve your place at {event.title}.
           </p>
 
-          <p className="mt-2 text-sm opacity-40">
-            Registration form coming soon.
-          </p>
+          <Link
+            href={`/event/${event.slug}/register`}
+            className="mt-8 inline-flex rounded-xl px-8 py-3.5 font-semibold text-white transition-opacity hover:opacity-80"
+            style={{ backgroundColor: theme.primaryColor }}
+          >
+            Register Now →
+          </Link>
         </section>
       </div>
 
