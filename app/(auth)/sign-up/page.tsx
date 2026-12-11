@@ -10,6 +10,8 @@ import { CalendarRss } from "lucide-react";
 export default function SignUpPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState("");
 
   const [form, setForm] = useState({
     ownerName: "",
@@ -19,6 +21,27 @@ export default function SignUpPage() {
     password: "",
     description: "",
   });
+
+  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Only JPG, PNG and WebP images are allowed");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5 MB");
+      e.target.value = "";
+      return;
+    }
+
+    setLogoFile(file);
+    setLogoPreview(URL.createObjectURL(file));
+  }
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -55,6 +78,35 @@ export default function SignUpPage() {
 
       if (!response.ok) {
         throw new Error(data.error || "Organization creation failed");
+      }
+
+      if (logoFile) {
+        try {
+          const uploadData = new FormData();
+          uploadData.append("file", logoFile);
+          uploadData.append("type", "organization-logo");
+
+          const uploadResponse = await fetch("/api/uploads", {
+            method: "POST",
+            body: uploadData,
+          });
+
+          const uploadResult = await uploadResponse.json();
+
+          if (!uploadResponse.ok) {
+            throw new Error(uploadResult.message || "Logo upload failed");
+          }
+        } catch (error) {
+          toast.warning(
+            error instanceof Error
+              ? `Account created, but logo upload failed: ${error.message}`
+              : "Account created, but logo upload failed",
+          );
+
+          router.push("/dashboard");
+          router.refresh();
+          return;
+        }
       }
 
       toast.success("Account created successfully!");
@@ -153,9 +205,32 @@ export default function SignUpPage() {
             </div>
 
             <div>
-              <label className="mb-2 block">
-                Organization description
-              </label>
+              <label className="mb-2 block">Organization logo (optional)</label>
+
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleLogoChange}
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300 file:mr-4 file:rounded-lg file:border-0 file:bg-violet-600 file:px-3 file:py-2 file:text-white"
+              />
+
+              {logoPreview && (
+                <div className="mt-3">
+                  <img
+                    src={logoPreview}
+                    alt="Organization logo preview"
+                    className="size-20 rounded-xl border border-white/10 object-cover"
+                  />
+                </div>
+              )}
+
+              <p className="mt-2 text-xs text-zinc-500">
+                JPG, PNG or WebP. Maximum size: 5 MB.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-2 block">Organization description</label>
               <textarea
                 name="description"
                 value={form.description}

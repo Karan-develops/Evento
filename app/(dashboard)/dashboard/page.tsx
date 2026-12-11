@@ -119,8 +119,22 @@ export default async function DashboardPage() {
               Welcome, {organization.name}
             </h1>
           </div>
+          <div>
+            <Link
+              href="/events"
+              className="rounded-xl py-2.5 text-sm font-medium text-zinc-300 transition hover:text-white"
+            >
+              Explore Events
+            </Link>
+            <Link
+              href="/dashboard/create"
+              className="shrink-0 rounded-xl bg-violet-600 mx-5 px-5 py-3.5 font-semibold transition hover:bg-violet-500"
+            >
+              Create Event
+            </Link>
 
-          <SignOutButton />
+            <SignOutButton />
+          </div>
         </div>
 
         {/* Dashboard statistics */}

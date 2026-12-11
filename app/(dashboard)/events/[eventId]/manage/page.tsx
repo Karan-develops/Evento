@@ -106,6 +106,10 @@ export default function ManageEventPage({ params }: PageProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [bannerPreview, setBannerPreview] = useState("");
+  const [logoPreview, setLogoPreview] = useState("");
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -157,6 +161,64 @@ export default function ManageEventPage({ params }: PageProps) {
 
     loadEvent();
   }, [loadEvent]);
+
+  async function handleImageUpload(
+    file: File,
+    type: "event-logo" | "event-banner",
+  ) {
+    const setUploading =
+      type === "event-logo" ? setUploadingLogo : setUploadingBanner;
+
+    const setPreview =
+      type === "event-logo" ? setLogoPreview : setBannerPreview;
+
+    const field = type === "event-logo" ? "logoUrl" : "bannerUrl";
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Only JPG, PNG and WebP images are allowed");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5 MB");
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+      uploadData.append("type", type);
+      uploadData.append("eventId", eventId);
+
+      const response = await fetch("/api/uploads", {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Image upload failed");
+      }
+
+      updateField(field, result.url);
+
+      setPreview(result.url);
+      toast.success(
+        type === "event-logo"
+          ? "Event logo uploaded successfully"
+          : "Event banner uploaded successfully",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Image upload failed",
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
 
   function updateField<K extends keyof EventForm>(key: K, value: EventForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -679,25 +741,73 @@ export default function ManageEventPage({ params }: PageProps) {
             />
           </label>
 
-          <label>
-            <span className={labelClass()}>Banner image URL</span>
-            <input
-              type="url"
-              value={form.bannerUrl}
-              onChange={(e) => updateField("bannerUrl", e.target.value)}
-              className={inputClass()}
-            />
-          </label>
+          <div>
+            <label className={labelClass()}>Event banner</label>
 
-          <label>
-            <span className={labelClass()}>Event logo URL</span>
             <input
-              type="url"
-              value={form.logoUrl}
-              onChange={(e) => updateField("logoUrl", e.target.value)}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={uploadingBanner}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+
+                if (file) {
+                  handleImageUpload(file, "event-banner");
+                }
+
+                e.target.value = "";
+              }}
               className={inputClass()}
             />
-          </label>
+
+            {(bannerPreview || form.bannerUrl) && (
+              <img
+                src={bannerPreview || form.bannerUrl}
+                alt="Event banner preview"
+                className="mt-3 h-32 w-full rounded-lg border border-zinc-700 object-cover"
+              />
+            )}
+
+            <p className="mt-1 text-xs text-zinc-500">
+              {uploadingBanner
+                ? "Uploading banner..."
+                : "JPG, PNG or WebP · Max 5 MB"}
+            </p>
+          </div>
+
+          <div>
+            <label className={labelClass()}>Event logo</label>
+
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={uploadingLogo}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+
+                if (file) {
+                  handleImageUpload(file, "event-logo");
+                }
+
+                e.target.value = "";
+              }}
+              className={inputClass()}
+            />
+
+            {(logoPreview || form.logoUrl) && (
+              <img
+                src={logoPreview || form.logoUrl}
+                alt="Event logo preview"
+                className="mt-3 size-24 rounded-lg border border-zinc-700 object-cover"
+              />
+            )}
+
+            <p className="mt-1 text-xs text-zinc-500">
+              {uploadingLogo
+                ? "Uploading logo..."
+                : "JPG, PNG or WebP · Max 5 MB"}
+            </p>
+          </div>
         </div>
 
         <div className="border-t border-zinc-800 pt-5">
@@ -737,7 +847,7 @@ export default function ManageEventPage({ params }: PageProps) {
         <div className="flex justify-end border-t border-zinc-800 pt-5">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingBanner || uploadingLogo}
             className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Saving changes..." : "Save changes"}

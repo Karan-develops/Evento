@@ -57,7 +57,13 @@ export async function GET(request: NextRequest, context: Context) {
       where: { eventId },
       orderBy: { name: "asc" },
       include: {
-        _count: { select: { registrations: true } },
+        _count: {
+          select: {
+            registrations: {
+              where: { status: "CONFIRMED" },
+            },
+          },
+        },
       },
     });
 

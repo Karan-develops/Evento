@@ -23,7 +23,14 @@ export default async function EventsPage() {
       mode: true,
       venue: true,
       bannerUrl: true,
+      logoUrl: true,
       organizerName: true,
+      organization: {
+        select: {
+          name: true,
+          logoUrl: true,
+        },
+      },
     },
     orderBy: { startAt: "asc" },
   });
@@ -75,17 +82,29 @@ export default async function EventsPage() {
                 key={event.id}
                 className="overflow-hidden rounded-2xl border border-white/10 bg-white/3 transition hover:border-violet-500/40"
               >
-                {event.bannerUrl ? (
-                  <img
-                    src={event.bannerUrl}
-                    alt={event.title}
-                    className="h-48 w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-48 items-center justify-center bg-violet-500/10">
-                    <CalendarDays className="size-12 text-violet-400" />
-                  </div>
-                )}
+                <div className="relative">
+                  {event.bannerUrl ? (
+                    <img
+                      src={event.bannerUrl}
+                      alt={`${event.title} banner`}
+                      className="h-48 w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-48 items-center justify-center bg-violet-500/10">
+                      <CalendarDays className="size-12 text-violet-400" />
+                    </div>
+                  )}
+
+                  {event.logoUrl && (
+                    <div className="absolute bottom-3 left-4 size-16 overflow-hidden rounded-xl border-2 border-white/20 bg-zinc-900">
+                      <img
+                        src={event.logoUrl}
+                        alt={`${event.title} logo`}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  )}
+                </div>
 
                 <div className="p-6">
                   <span className="rounded-full bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
@@ -111,8 +130,16 @@ export default async function EventsPage() {
                     </p>
                   </div>
 
-                  <p className="mt-4 text-xs text-zinc-500">
-                    Organized by {event.organizerName}
+                  <p className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
+                    {event.organization.logoUrl && (
+                      <img
+                        src={event.organization.logoUrl}
+                        alt={event.organization.name}
+                        className="size-7 rounded-full border border-white/10 object-cover"
+                      />
+                    )}
+                    Organized by{" "}
+                    {event.organization.name || event.organizerName}
                   </p>
 
                   <Link
