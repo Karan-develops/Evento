@@ -379,7 +379,7 @@ export default function ManageEventPage({ params }: PageProps) {
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-sm text-zinc-400">
+      <div className="p-8 text-center text-zinc-400">
         Loading event details...
       </div>
     );
@@ -400,7 +400,7 @@ export default function ManageEventPage({ params }: PageProps) {
   }
 
   return (
-    <main className="mx-auto bg-black space-y-8 p-4 sm:p-6 lg:p-8">
+    <main className="mx-auto w-full bg-black space-y-8 p-4 sm:p-6 lg:p-8">
       <div>
         <Link href="/dashboard" className="text-zinc-400 hover:text-white">
           ← Back to dashboard

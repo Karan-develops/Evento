@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+export const instant = false;
+
 type SectionType =
   | "HERO"
   | "ABOUT"

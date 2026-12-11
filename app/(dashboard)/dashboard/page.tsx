@@ -92,14 +92,25 @@ export default async function DashboardPage() {
           ) : (
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {organization.events.map((event: any) => (
-                <div
+                <Link
                   key={event.id}
-                  className="rounded-2xl border border-white/10 bg-white/3 p-5"
+                  href={`/events/${event.id}/manage`}
+                  className="group rounded-2xl border border-white/10 bg-white/3 p-5 transition hover:border-violet-500/40 hover:bg-white/5"
                 >
-                  <h3 className="font-semibold">{event.title}</h3>
-                  <p className="mt-2  text-zinc-400">{event.category}</p>
-                  <p className="mt-4 text-xs text-violet-400">{event.status}</p>
-                </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-semibold">{event.title}</h3>
+                    <span className="text-zinc-500 transition group-hover:translate-x-1 group-hover:text-violet-400">
+                      →
+                    </span>
+                  </div>
+
+                  <p className="mt-2 text-zinc-400">{event.category}</p>
+
+                  <div className="mt-4 flex items-center justify-between">
+                    <p className="text-xs text-violet-400">{event.status}</p>
+                    <span className="text-xs text-zinc-500">Manage event</span>
+                  </div>
+                </Link>
               ))}
             </div>
           )}
