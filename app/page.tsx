@@ -1,8 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   CalendarDays,
   ArrowRight,
-  LayoutDashboard,
   Users,
   Ticket,
   CalendarChevronsRightIcon,
@@ -10,7 +10,28 @@ import {
 import { getSession } from "@/lib/get-session";
 import { SignOutButton } from "@/components/auth/SignOutBtn";
 
-export default async function Home() {
+export default function Home() {
+  return (
+    <Suspense fallback={<HomeFallback />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+function HomeFallback() {
+  return (
+    <main className="min-h-screen bg-[#09090b] text-white">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 sm:px-10">
+        <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
+          Evento
+          <CalendarChevronsRightIcon className="size-6 text-violet-400" />
+        </Link>
+      </nav>
+    </main>
+  );
+}
+
+async function HomeContent() {
   const session = await getSession();
 
   return (

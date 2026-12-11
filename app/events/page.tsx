@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { CalendarDays, MapPin, ArrowRight } from "lucide-react";
 import { connection } from "next/server";
 
+export const instant = false;
+
 export default async function EventsPage() {
   await connection();
 
