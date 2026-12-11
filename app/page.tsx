@@ -5,7 +5,7 @@ import {
   LayoutDashboard,
   Users,
   Ticket,
-  CalendarChevronsRightIcon
+  CalendarChevronsRightIcon,
 } from "lucide-react";
 import { getSession } from "@/lib/get-session";
 import { SignOutButton } from "@/components/auth/SignOutBtn";
@@ -22,6 +22,12 @@ export default async function Home() {
         </Link>
 
         <div className="flex items-center gap-3">
+          <Link
+            href="/events"
+            className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:text-white"
+          >
+            Explore Events
+          </Link>
           {session ? (
             <>
               <Link
@@ -79,15 +85,15 @@ export default async function Home() {
               href={session ? "/dashboard/create" : "/sign-up"}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-7 py-3.5 font-semibold transition hover:bg-violet-500"
             >
-              {session ? "Create an Event" : "Get Started"}
+              {session ? "Create an Event" : "Organizer ? Get Started"}
               <ArrowRight className="size-4" />
             </Link>
 
             <Link
-              href={session ? "/dashboard" : "/sign-in"}
+              href={session ? "/dashboard" : "/events"}
               className="inline-flex items-center justify-center rounded-xl border border-white/10 px-7 py-3.5 font-semibold transition hover:bg-white/5"
             >
-              {session ? "Manage Events" : "Sign In"}
+              {session ? "Manage Events" : "Events"}
             </Link>
           </div>
         </div>
@@ -160,11 +166,6 @@ export default async function Home() {
           <ArrowRight className="size-4" />
         </Link>
       </section>
-
-      {/* Footer */}
-      <footer className="border-t border-white/10 px-6 py-8 text-center text-sm text-zinc-500">
-        © {new Date().getFullYear()} Evento. All rights reserved.
-      </footer>
     </main>
   );
 }
