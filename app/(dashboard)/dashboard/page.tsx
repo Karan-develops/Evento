@@ -3,6 +3,7 @@ import { getSession } from "@/lib/get-session";
 import prisma from "@/lib/prisma";
 import { SignOutButton } from "@/components/auth/SignOutBtn";
 import Link from "next/link";
+import { CalendarChevronsRightIcon } from "lucide-react";
 
 export const instant = false;
 
@@ -107,6 +108,10 @@ export default async function DashboardPage() {
   return (
     <main className="min-h-screen bg-[#09090b] p-6 text-white sm:p-10">
       <div className="mx-auto max-w-7xl">
+        <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
+          Evento
+          <CalendarChevronsRightIcon className="size-6 text-violet-400" />
+        </Link>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-zinc-400">Organization dashboard</p>
@@ -171,7 +176,6 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        {/* Recent registrations */}
         <section className="mt-12">
           <h2 className="text-xl font-semibold">Recent Registrations</h2>
           <p className="mt-1 text-sm text-zinc-400">
@@ -184,7 +188,7 @@ export default async function DashboardPage() {
             </div>
           ) : (
             <div className="mt-5 overflow-x-auto rounded-2xl border border-white/10">
-              <table className="w-full min-w-[650px] text-left text-sm">
+              <table className="w-full min-w-162.5 text-left text-sm">
                 <thead className="bg-white/5 text-zinc-400">
                   <tr>
                     <th className="px-5 py-4 font-medium">Attendee</th>
