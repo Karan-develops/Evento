@@ -153,19 +153,6 @@ export default function ParticipantsPage({ params }: PageProps) {
     };
   }, [eventId, loadParticipants]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-      loadParticipants(controller.signal);
-    }, 300);
-
-    return () => {
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [loadParticipants]);
-
   function resetFilters() {
     setSearch("");
     setStatus("");
