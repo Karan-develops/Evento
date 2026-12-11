@@ -175,14 +175,24 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
           eventId: event.id,
           status: "CONFIRMED",
         },
-        _count: { _all: true },
+        orderBy: {
+          ticketCategoryId: "asc",
+        },
+        _count: {
+          _all: true,
+        },
       }),
     ]);
 
     const categoryStats = categories.map((category) => {
+      const countEntry = categoryCounts.find(
+        (item) => item.ticketCategoryId === category.id,
+      );
+
       const registered =
-        categoryCounts.find((item) => item.ticketCategoryId === category.id)
-          ?._count._all ?? 0;
+        countEntry && typeof countEntry._count === "object"
+          ? (countEntry._count._all ?? 0)
+          : 0;
 
       return {
         ...category,

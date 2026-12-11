@@ -65,6 +65,7 @@ A full-stack event management platform where organizations can create and publis
 | ORM            | Prisma                                      |
 | Validation     | Zod                                         |
 | Notifications  | Sonner                                      |
+| Images         | Cloudinary                                  |
 
 The application uses PostgreSQL for persistent relational data and Prisma to define and access the database schema. Better Auth handles authentication.
 
@@ -129,8 +130,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   ├── (auth)/
 │   │   ├── sign-in/
 │   │   │   └── page.tsx
-│   │   └── sign-up/
-│   │       └── page.tsx
+│   │   ├── sign-up/
+│   │   │   └── page.tsx
+│   │   └── layout.tsx
 │   ├── (dashboard)/
 │   │   ├── dashboard/
 │   │   │   ├── create/
@@ -142,6 +144,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   │           │   └── page.tsx
 │   │           ├── form-builder/
 │   │           │   └── page.tsx
+│   │           ├── manage/
+│   │           │   └── page.tsx
+│   │           ├── participants/
+│   │           │   └── page.tsx
 │   │           └── tickets/
 │   │               └── page.tsx
 │   ├── api/
@@ -150,24 +156,35 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   │   │       └── route.ts
 │   │   ├── events/
 │   │   │   ├── [eventId]/
+│   │   │   │   ├── cancel/
+│   │   │   │   │   └── route.ts
 │   │   │   │   ├── landing-page/
 │   │   │   │   │   └── route.ts
 │   │   │   │   ├── publish/
 │   │   │   │   │   └── route.ts
 │   │   │   │   ├── registration-fields/
 │   │   │   │   │   └── route.ts
-│   │   │   │   └── ticket-categories/
-│   │   │   │       ├── [categoryId]/
-│   │   │   │       │   └── route.ts
-│   │   │   │       └── route.ts
+│   │   │   │   ├── registration-status/
+│   │   │   │   │   └── route.ts
+│   │   │   │   ├── registrations/
+│   │   │   │   │   ├── export/
+│   │   │   │   │   │   └── route.ts
+│   │   │   │   │   └── route.ts
+│   │   │   │   ├── ticket-categories/
+│   │   │   │   │   ├── [categoryId]/
+│   │   │   │   │   │   └── route.ts
+│   │   │   │   │   └── route.ts
+│   │   │   │   └── route.ts
 │   │   │   └── route.ts
 │   │   ├── organizations/
 │   │   │   └── route.ts
-│   │   └── public/
-│   │       └── events/
-│   │           └── [slug]/
-│   │               └── registrations/
-│   │                   └── route.ts
+│   │   ├── public/
+│   │   │   └── events/
+│   │   │       └── [slug]/
+│   │   │           └── registrations/
+│   │   │               └── route.ts
+│   │   └── uploads/
+│   │       └── route.ts
 │   ├── event/
 │   │   └── [slug]/
 │   │       ├── confirmation/
@@ -177,6 +194,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   │       │   ├── page.tsx
 │   │       │   └── RegistrationForm.tsx
 │   │       └── page.tsx
+│   ├── events/
+│   │   └── page.tsx
 │   ├── favicon.ico
 │   ├── globals.css
 │   ├── layout.tsx
@@ -197,6 +216,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   ├── migrations/
 │   │   ├── 20261209064416_init/
 │   │   │   └── migration.sql
+│   │   ├── 20261210131623_add_registration_closed/
+│   │   │   └── migration.sql
 │   │   └── migration_lock.toml
 │   └── schema.prisma
 ├── public/
@@ -205,9 +226,11 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   ├── next.svg
 │   ├── vercel.svg
 │   └── window.svg
+├── .env.example
 ├── .gitignore
 ├── AGENTS.md
 ├── components.json
+├── Er.png
 ├── eslint.config.mjs
 ├── next.config.ts
 ├── package-lock.json
@@ -216,16 +239,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ├── README.md
 └── tsconfig.json
 
+
 ```
 
 ## Main application routes
 
 | Route                               | Purpose                    |
 | ----------------------------------- | -------------------------- |
+| `/`                                 | Home Page                  |
 | `/sign-in`                          | Organization sign-in       |
 | `/sign-up`                          | Organization registration  |
 | `/dashboard`                        | Organization dashboard     |
 | `/dashboard/create`                 | Create an event            |
+| `/events          `                 | Public Published events    |
 | `/events/[eventId]/builder`         | Landing page builder       |
 | `/events/[eventId]/form-builder`    | Registration form builder  |
 | `/events/[eventId]/tickets`         | Ticket category management |
