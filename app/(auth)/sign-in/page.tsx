@@ -12,23 +12,29 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
+    setErrorMessage("");
 
     try {
       const result = await signIn.email({ email, password });
 
       if (result.error) {
-        throw new Error(result.error.message || "Invalid credentials");
+        throw new Error(result.error.message || "Invalid email or password");
       }
 
       toast.success("Welcome back!");
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Login failed");
+      const message =
+        error instanceof Error ? error.message : "Unable to sign in";
+
+      setErrorMessage(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -76,6 +82,15 @@ export default function SignInPage() {
                 className={inputClass}
               />
             </div>
+
+            {errorMessage && (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+              >
+                {errorMessage}
+              </p>
+            )}
 
             <button
               disabled={loading}
